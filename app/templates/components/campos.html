@@ -1,0 +1,38 @@
+{# Uso: {% from "components/campos.html" import campo %}  {{ campo(form.correo, "email") }} #}
+{% macro campo(field, autocomplete="off", ayuda=None) %}
+  {% set es_clave = field.type == "PasswordField" %}
+  {% set attrs = {"aria-invalid": "true" if field.errors else "false"} %}
+  {% set descripciones = [] %}
+  {% if ayuda %}{% set _ = descripciones.append(field.id ~ "-ayuda") %}{% endif %}
+  {% if field.errors %}{% set _ = descripciones.append(field.id ~ "-errores") %}{% endif %}
+  {% if descripciones %}
+    {% set attrs = dict(attrs, **{"aria-describedby": descripciones|join(" ")}) %}
+  {% endif %}
+  <div class="campo{% if field.errors %} campo-error{% endif %}">
+    {{ field.label }}
+    {% if es_clave %}
+      <div class="campo-clave">
+        {{ field(autocomplete=autocomplete, **attrs) }}
+        <button
+          type="button"
+          class="clave-toggle"
+          data-toggle-clave="{{ field.id }}"
+          aria-label="Mostrar contraseña"
+          aria-pressed="false"
+        >Mostrar</button>
+      </div>
+    {% else %}
+      {{ field(autocomplete=autocomplete, **attrs) }}
+    {% endif %}
+    {% if ayuda %}
+      <p class="ayuda" id="{{ field.id }}-ayuda">{{ ayuda }}</p>
+    {% endif %}
+    {% if field.errors %}
+      <div class="campo-errores" id="{{ field.id }}-errores">
+        {% for error in field.errors %}
+          <p class="campo-mensaje" role="alert">{{ error }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+{% endmacro %}

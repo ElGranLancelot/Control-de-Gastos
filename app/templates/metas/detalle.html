@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% from "components/campos.html" import campo %}
+{% from "components/metas.html" import pill, progreso, frec %}
+
+{% block title %}{{ estado.meta.nombre }} · Control de Gastos{% endblock %}
+
+{% block content %}
+{% set m = estado.meta %}
+{% set clase_estado = "completada" if estado.completada else ("atrasada" if estado.atrasada else "al_dia") %}
+<p class="migas"><a href="{{ url_for('metas.index') }}">← Metas de ahorro</a></p>
+
+<div class="encabezado">
+  <div>
+    <h1>{{ m.nombre }}</h1>
+    <p class="subtitulo">{% if estado.completada %}<span class="pill pill-ok">Completada ({{ estado.progreso_pct|porcentaje }})</span>{% else %}{{ pill(clase_estado) }}{% endif %} Guardas {{ estado.cuota|moneda }} {{ frec(m.frecuencia) }}, desde el {{ m.fecha_inicio|fecha_corta }}.</p>
+  </div>
+  <div class="acciones">
+    <a class="boton boton-secundario" href="{{ url_for('metas.editar', id_meta=m.id_meta) }}">Editar meta</a>
+    <form method="post" action="{{ url_for('metas.eliminar', id_meta=m.id_meta) }}" data-confirmar="¿Eliminar la meta «{{ m.nombre }}» y todo lo que has registrado en ella?">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="boton boton-texto boton-peligro">Eliminar</button>
+    </form>
+  </div>
+</div>
+
+<section class="panel" aria-labelledby="t-avance">
+  <h2 id="t-avance">Tu avance</h2>
+  {{ progreso(estado.progreso_pct, "Progreso de " ~ m.nombre) }}
+  <p class="meta-cifras"><strong>{{ estado.progreso_pct|porcentaje }}</strong> completado</p>
+  <dl class="cifras">
+    <div><dt>Ahorrado</dt><dd class="ingreso">{{ estado.total_aportado|moneda }}</dd></div>
+    <div><dt>Te falta</dt><dd>{{ estado.faltante|moneda }}</dd></div>
+    <div><dt>Meta</dt><dd>{{ estado.objetivo|moneda }}</dd></div>
+    <div><dt>Cuotas estimadas</dt><dd>{{ estado.cuotas_totales }}</dd></div>
+  </dl>
+  {% if not estado.completada %}
+    <p class="nota">Son {{ estado.cuotas_totales }} cuotas de {{ estado.cuota|moneda }} {{ frec(m.frecuencia) }}.</p>
+  {% endif %}
+</section>
+
+{% if estado.completada %}
+  <div class="alerta alerta-success" role="status">¡Lo lograste! Ya reuniste todo el dinero de esta meta.</div>
+{% else %}
+  {% if estado.atrasada %}
+    <div class="alerta alerta-warning" role="status">
+      Vas atrasado: te faltan <strong>{{ estado.monto_atrasado|moneda }}</strong> para ir al día.
+    </div>
+  {% endif %}
+
+  <section class="panel" aria-labelledby="t-guardar">
+    <h2 id="t-guardar">Registrar aporte</h2>
+    <form method="post" class="formulario" novalidate>
+      {{ form.hidden_tag() }}
+      {{ campo(form.valor) }}
+      {{ campo(form.fecha) }}
+      {{ campo(form.descripcion) }}
+      <label class="casilla">
+        {{ form.descontar_saldo() }}
+        <span>{{ form.descontar_saldo.label.text }}</span>
+      </label>
+      <button type="submit" class="boton boton-primario">Registrar ahorro</button>
+    </form>
+  </section>
+{% endif %}
+
+<section class="panel" aria-labelledby="t-hist">
+  <h2 id="t-hist">Lo que has guardado</h2>
+  {% if m.aportes %}
+    <ul class="lista-mov">
+      {% for a in m.aportes %}
+      <li class="mov">
+        <span class="mov-fecha">{{ a.fecha|fecha_corta }}</span>
+        <span class="mov-info">
+          <span class="mov-desc">{{ a.descripcion or "Ahorro" }}</span>
+          <span class="mov-cat">Aporte a la meta</span>
+        </span>
+        <span class="mov-valor ingreso">+ {{ a.valor|moneda }}</span>
+        <span class="mov-acciones">
+          <form method="post" action="{{ url_for('metas.eliminar_aporte', id_meta=m.id_meta, id_aporte=a.id_aporte) }}" data-confirmar="¿Eliminar este registro de ahorro?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="boton boton-texto boton-peligro" aria-label="Eliminar el ahorro del {{ a.fecha|fecha_corta }}">Eliminar</button>
+          </form>
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="nota">Todavía no has registrado ahorro en esta meta.</p>
+  {% endif %}
+</section>
+{% endblock %}

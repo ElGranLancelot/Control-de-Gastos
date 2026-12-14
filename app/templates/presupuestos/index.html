@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "components/campos.html" import campo %}
+
+{% block title %}Presupuestos · Control de Gastos{% endblock %}
+
+{% block content %}
+<div class="encabezado">
+  <div>
+    <h1>Presupuestos mensuales</h1>
+    <p class="subtitulo">Fija un tope mensual por categoría y recibe alertas al acercarte al límite.</p>
+  </div>
+</div>
+
+<section class="panel">
+  <h2>Configurar o actualizar presupuesto</h2>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="fila-doble">
+      {{ campo(form.id_categoria) }}
+      {{ campo(form.limite_mensual) }}
+    </div>
+    {{ form.submit(class="boton boton-primario") }}
+  </form>
+</section>
+
+{% if presupuestos %}
+  <div class="lista-tarjetas">
+    {% for item in presupuestos %}
+      <article class="tarjeta">
+        <div class="meta-cabecera">
+          <h2 class="tarjeta-titulo">{{ item.categoria.nombre }}</h2>
+          {% if item.estado == 'excedido' %}
+            <span class="insignia insignia-alerta">Excedido por {{ item.exceso|moneda }}</span>
+          {% elif item.estado == 'alerta' %}
+            <span class="insignia insignia-aviso">Cerca del límite ({{ item.porcentaje|porcentaje }})</span>
+          {% else %}
+            <span class="insignia insignia-exito">Dentro del tope ({{ item.porcentaje|porcentaje }})</span>
+          {% endif %}
+        </div>
+
+        <p class="texto-suave">
+          Gastado este mes: <strong>{{ item.gastado|moneda }}</strong> de {{ item.limite|moneda }}
+          {% if item.estado != 'excedido' %}· Disponible: {{ item.restante|moneda }}{% endif %}
+        </p>
+
+        <div class="barra-progreso" role="progressbar" aria-label="Consumo del presupuesto de {{ item.categoria.nombre }}" aria-valuenow="{{ item.barra_pct|round(0, 'floor')|int }}" aria-valuemin="0" aria-valuemax="100">
+          <div class="barra-progreso-relleno barra-{{ item.estado }}" style="width: {{ item.barra_pct|round(1) }}%"></div>
+        </div>
+
+        <div class="fila-tarjeta-acciones" style="margin-top: .75rem;">
+          <form method="post" action="{{ url_for('presupuestos.eliminar', id_presupuesto=item.presupuesto.id_presupuesto) }}" data-confirmar="¿Eliminar el presupuesto de «{{ item.categoria.nombre }}»?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="boton boton-texto texto-peligro">Eliminar presupuesto</button>
+          </form>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="vacio">
+    <p class="vacio-titulo">Aún no tienes presupuestos configurados.</p>
+    <p>Elige una categoría de gasto arriba para definir tu primer tope mensual.</p>
+  </div>
+{% endif %}
+{% endblock %}

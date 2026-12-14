@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 340" fill="none">
+  <!-- arco punteado hacia la meta -->
+  <path d="M38 118 Q 270 -22 498 96" stroke="#8fe0bf" stroke-width="3" stroke-dasharray="3 11" stroke-linecap="round" opacity=".7"/>
+  <path d="M498 96 v-34" stroke="#e9f4ef" stroke-width="4" stroke-linecap="round"/>
+  <path d="M498 62 l36 12 l-36 12 z" fill="#ffd166"/>
+  <!-- suelo -->
+  <path d="M10 292 H530" stroke="#e9f4ef" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
+  <!-- monedas -->
+  <g stroke="#c98f00" stroke-width="2">
+    <ellipse cx="62" cy="283" rx="32" ry="9" fill="#f4b942"/>
+    <ellipse cx="62" cy="270" rx="32" ry="9" fill="#ffd166"/>
+    <ellipse cx="62" cy="257" rx="32" ry="9" fill="#f4b942"/>
+    <ellipse cx="62" cy="244" rx="32" ry="9" fill="#ffd166"/>
+  </g>
+  <!-- barras que suben -->
+  <g fill="#8fe0bf">
+    <rect x="424" y="244" width="22" height="46" rx="5" opacity=".45"/>
+    <rect x="452" y="214" width="22" height="76" rx="5" opacity=".65"/>
+    <rect x="480" y="176" width="22" height="114" rx="5" opacity=".85"/>
+  </g>
+  <!-- moto -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="172" cy="250" r="44" stroke="#e9f4ef" stroke-width="9"/>
+    <circle cx="362" cy="250" r="44" stroke="#e9f4ef" stroke-width="9"/>
+    <circle cx="172" cy="250" r="9" fill="#8fe0bf"/>
+    <circle cx="362" cy="250" r="9" fill="#8fe0bf"/>
+    <path d="M172 250 L238 238" stroke="#e9f4ef" stroke-width="8"/>
+    <path d="M326 196 L362 250" stroke="#e9f4ef" stroke-width="8"/>
+    <path d="M320 190 L338 172 L356 175" stroke="#e9f4ef" stroke-width="7"/>
+    <path d="M240 252 L128 264" stroke="#8fe0bf" stroke-width="9" opacity=".8"/>
+    <path d="M214 202 C 236 168, 292 166, 318 190 L 332 210 L 252 234 L 214 216 Z" fill="#8fe0bf"/>
+    <rect x="236" y="226" width="62" height="30" rx="7" fill="#0c2d2a" stroke="#e9f4ef" stroke-width="4"/>
+    <path d="M148 206 C 170 188, 212 190, 224 206 L 216 218 L 158 220 Z" fill="#e9f4ef"/>
+    <circle cx="346" cy="198" r="11" fill="#ffd166" stroke="#c98f00" stroke-width="2"/>
+  </g>
+</svg>

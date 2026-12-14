@@ -1,0 +1,38 @@
+{# Piezas reutilizables de las metas de ahorro #}
+{% macro frec(f) %}{{ {"diaria": "cada día", "semanal": "cada semana", "mensual": "cada mes"}[f] }}{% endmacro %}
+
+{% macro pill(estado) %}
+  {% set d = {"completada": ("Completada", "ok"), "al_dia": ("Al día", "ok"), "toca_hoy": ("Toca guardar hoy", "aviso"), "atrasada": ("Atrasada", "alerta"), "por_empezar": ("Empieza pronto", "info")}[estado] %}
+  <span class="pill pill-{{ d[1] }}">{{ d[0] }}</span>
+{% endmacro %}
+
+{% macro progreso(porcentaje, etiqueta) %}
+  <div class="progreso" role="progressbar" aria-label="{{ etiqueta }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ porcentaje|round(0)|int }}">
+    <span style="width: {{ porcentaje|round(1) }}%"></span>
+  </div>
+{% endmacro %}
+
+{% macro tarjeta(estado, acciones=False) %}
+  {% set m = estado.meta %}
+  {% set clase_estado = "completada" if estado.completada else ("atrasada" if estado.atrasada else "al_dia") %}
+  <article class="meta-tarjeta">
+    <div class="meta-cabecera">
+      <h3><a href="{{ url_for('metas.detalle', id_meta=m.id_meta) }}">{{ m.nombre }}</a></h3>
+      {{ pill(clase_estado) }}
+    </div>
+    {{ progreso(estado.progreso_pct, "Progreso de " ~ m.nombre) }}
+    <p class="meta-cifras"><strong>{{ estado.total_aportado|moneda }}</strong> de {{ estado.objetivo|moneda }} · {{ estado.progreso_pct|porcentaje }}</p>
+    <p class="meta-nota">
+      {% if estado.completada %}¡Meta cumplida!
+      {% elif estado.atrasada %}Te toca guardar <strong>{{ estado.monto_atrasado|moneda }}</strong>
+      {% else %}Guardas {{ estado.cuota|moneda }} {{ frec(m.frecuencia) }} desde el {{ m.fecha_inicio|fecha_corta }}
+      {% endif %}
+    </p>
+    {% if acciones %}
+    <div class="fila-tarjeta-acciones">
+      <a class="boton boton-secundario" href="{{ url_for('metas.detalle', id_meta=m.id_meta) }}">Ver detalle</a>
+      <a class="boton boton-texto" href="{{ url_for('metas.editar', id_meta=m.id_meta) }}">Editar</a>
+    </div>
+    {% endif %}
+  </article>
+{% endmacro %}

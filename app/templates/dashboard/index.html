@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% from "components/metas.html" import tarjeta %}
+{% from "components/movimiento.html" import fila %}
+
+{% block title %}Panel · Control de Gastos{% endblock %}
+
+{% block content %}
+<div class="encabezado">
+  <div>
+    <h1>Hola, {{ current_user.nombre }}</h1>
+    <p class="subtitulo">{{ hoy|fecha_larga }}</p>
+  </div>
+  <div class="acciones">
+    <a class="boton boton-primario" href="{{ url_for('movimientos.nuevo', tipo='ingreso') }}">+ Registrar ingreso</a>
+    <a class="boton boton-secundario" href="{{ url_for('movimientos.nuevo', tipo='gasto') }}">− Registrar gasto</a>
+  </div>
+</div>
+
+{% if presupuestos_alerta or recurrentes_pendientes %}
+<section class="panel-alertas" aria-label="Avisos importantes">
+  {% for item in presupuestos_alerta %}
+    <div class="alerta {{ 'alerta-danger' if item.estado == 'excedido' else 'alerta-warning' }}" role="status">
+      <strong>Presupuesto de {{ item.categoria.nombre }}:</strong>
+      {% if item.estado == 'excedido' %}
+        excedido por {{ item.exceso|moneda }} ({{ item.gastado|moneda }} de {{ item.limite|moneda }}).
+      {% else %}
+        al {{ item.porcentaje|porcentaje }} del tope mensual ({{ item.gastado|moneda }} de {{ item.limite|moneda }}).
+      {% endif %}
+      <a href="{{ url_for('presupuestos.index') }}">Revisar</a>
+    </div>
+  {% endfor %}
+  {% if recurrentes_pendientes %}
+    <div class="alerta alerta-info" role="status">
+      Tienes <strong>{{ recurrentes_pendientes|length }} movimiento(s) recurrente(s)</strong> pendiente(s) por registrar.
+      <a href="{{ url_for('recurrentes.index') }}">Ir a recurrentes</a>
+    </div>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="libro" aria-labelledby="t-saldo">
+  <h2 id="t-saldo" class="solo-lector">Resumen general</h2>
+  <dl>
+    <div class="libro-fila"><dt>Ingresos</dt><dd class="ingreso">{{ resumen.total_ingresos|moneda }}</dd></div>
+    <div class="libro-fila"><dt><span aria-hidden="true">−</span> Gastos</dt><dd class="gasto">{{ resumen.total_gastos|moneda }}</dd></div>
+    <div class="libro-fila libro-total"><dt><span aria-hidden="true">=</span> Saldo disponible</dt><dd>{{ resumen.saldo_disponible|moneda }}</dd></div>
+  </dl>
+</section>
+
+<div class="dos-col">
+  <section class="panel" aria-labelledby="t-cat">
+    <h2 id="t-cat">En qué gastas este mes</h2>
+    <p class="nota">Total del mes: <strong>{{ total_gastos_mes|moneda }}</strong></p>
+    {% if gastos_mes_por_categoria %}
+      <figure class="grafico">
+        <div class="grafico-caja" data-grafico="gastos-mes"></div>
+      </figure>
+      <details class="datos">
+        <summary>Ver los datos en una tabla</summary>
+        <div class="tabla-scroll">
+          <table class="tabla-datos">
+            <thead><tr><th scope="col">Categoría</th><th scope="col">Gastado</th><th scope="col">%</th></tr></thead>
+            <tbody>
+              {% for item in gastos_mes_por_categoria %}
+              <tr><th scope="row">{{ item.categoria }}</th><td>{{ item.total|moneda }}</td><td>{{ item.porcentaje|porcentaje }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    {% else %}
+      <p class="nota">Aún no tienes gastos este mes.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel" aria-labelledby="t-serie">
+    <h2 id="t-serie">Ingresos vs. gastos (6 meses)</h2>
+    <p class="nota">Evolución mensual de tu saldo.</p>
+    <figure class="grafico">
+      <div class="grafico-caja" data-grafico="flujo-6m"></div>
+    </figure>
+    <details class="datos">
+      <summary>Ver los datos en una tabla</summary>
+      <div class="tabla-scroll">
+        <table class="tabla-datos">
+          <thead><tr><th scope="col">Mes</th><th scope="col">Ingresos</th><th scope="col">Gastos</th></tr></thead>
+          <tbody>
+            {% for mes in serie_6_meses %}
+            <tr><th scope="row">{{ mes.etiqueta }}</th><td>{{ mes.ingresos|moneda }}</td><td>{{ mes.gastos|moneda }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+</div>
+
+<div class="dos-col">
+  <section class="panel" aria-labelledby="t-ult">
+    <div class="encabezado-seccion">
+      <h2 id="t-ult">Últimos movimientos</h2>
+      <a href="{{ url_for('movimientos.index') }}">Ver todos</a>
+    </div>
+    {% if movimientos_recientes %}
+      <ul class="lista-mov lista-mov-compacta">
+        {% for m in movimientos_recientes %}{{ fila(m) }}{% endfor %}
+      </ul>
+    {% else %}
+      <div class="vacio vacio-compacto">
+        <img src="{{ url_for('static', filename='img/vacio-movimientos.svg') }}" alt="" width="140" height="105">
+        <p>Cuando registres tu primer ingreso o gasto, aparecerá aquí.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="panel" aria-labelledby="t-mes">
+    <h2 id="t-mes">Este mes</h2>
+    {% if gastos_mes_por_categoria %}
+      <dl class="cifras">
+        <div><dt>Gastaste</dt><dd class="gasto">{{ total_gastos_mes|moneda }}</dd></div>
+        <div><dt>Categorías con gasto</dt><dd>{{ gastos_mes_por_categoria|length }}</dd></div>
+      </dl>
+      <p class="nota">Así se reparte tu gasto del mes entre las categorías que usaste.</p>
+    {% else %}
+      <p class="nota">Todavía no hay movimientos este mes.</p>
+    {% endif %}
+    {% if presupuestos_alerta %}
+      <p class="nota"><a href="{{ url_for('presupuestos.index') }}">Revisar mis presupuestos →</a></p>
+    {% elif recurrentes_pendientes %}
+      <p class="nota"><a href="{{ url_for('recurrentes.index') }}">Registrar recurrentes pendientes →</a></p>
+    {% else %}
+      <p class="nota"><a href="{{ url_for('presupuestos.index') }}">Configurar un presupuesto mensual →</a></p>
+    {% endif %}
+  </section>
+</div>
+
+<section aria-labelledby="t-metas" class="seccion-metas">
+  <div class="encabezado-seccion">
+    <h2 id="t-metas">Metas de ahorro</h2>
+    <a href="{{ url_for('metas.index') }}">Ver todas</a>
+  </div>
+  {% if metas_resumen %}
+    <div class="rejilla">
+      {% for item in metas_resumen %}{{ tarjeta(item) }}{% endfor %}
+    </div>
+  {% else %}
+    <div class="vacio">
+      <img src="{{ url_for('static', filename='img/vacio-metas.svg') }}" alt="" width="180" height="135">
+      <p class="vacio-titulo">¿Qué quieres comprar?</p>
+      <p>Crea una meta, como una moto o un viaje, y te decimos cuánto guardar y cuándo.</p>
+      <a class="boton boton-primario" href="{{ url_for('metas.nueva') }}">Crear mi primera meta</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script type="application/json" id="panel-datos">{{ chart_data|tojson }}</script>
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/graficos.js') }}" defer></script>
+{% endblock %}

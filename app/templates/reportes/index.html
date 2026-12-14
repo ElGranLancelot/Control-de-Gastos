@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Reportes · Control de Gastos{% endblock %}
+
+{% block content %}
+<div class="encabezado">
+  <div>
+    <h1>Reportes</h1>
+    <p class="subtitulo">Consulta resúmenes por período o categoría y expórtalos a CSV.</p>
+  </div>
+  <div class="acciones no-imprimir">
+    <form method="post" action="{{ url_for('reportes.exportar') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="tipo" value="{{ datos.tipo }}">
+      <input type="hidden" name="desde" value="{{ datos.desde.isoformat() }}">
+      <input type="hidden" name="hasta" value="{{ datos.hasta.isoformat() }}">
+      <button type="submit" class="boton boton-primario">Descargar CSV</button>
+    </form>
+    <button type="button" class="boton boton-secundario" data-imprimir>Imprimir</button>
+  </div>
+</div>
+
+<form method="get" class="filtros no-imprimir" aria-label="Configurar reporte">
+  <div class="filtros-campos">
+    <div class="campo">
+      <label for="rep-tipo">Tipo de reporte</label>
+      <select id="rep-tipo" name="tipo">
+        {% for clave, etiqueta in tipos_reporte.items() %}
+          <option value="{{ clave }}" {% if datos.tipo == clave %}selected{% endif %}>{{ etiqueta }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="campo">
+      <label for="rep-desde">Desde</label>
+      <input id="rep-desde" type="date" name="desde" value="{{ datos.desde.isoformat() }}">
+    </div>
+    <div class="campo">
+      <label for="rep-hasta">Hasta</label>
+      <input id="rep-hasta" type="date" name="hasta" value="{{ datos.hasta.isoformat() }}">
+    </div>
+  </div>
+  <div class="acciones" style="margin-top: .75rem;">
+    <button type="submit" class="boton boton-primario">Generar vista</button>
+  </div>
+</form>
+
+<section class="libro libro-compacto" aria-label="Resumen del período">
+  <dl>
+    <div class="libro-fila"><dt>Ingresos ({{ datos.desde.strftime('%d/%m') }} – {{ datos.hasta.strftime('%d/%m') }})</dt><dd class="ingreso">{{ datos.total_ingresos|moneda }}</dd></div>
+    <div class="libro-fila"><dt><span aria-hidden="true">−</span> Gastos del período</dt><dd class="gasto">{{ datos.total_gastos|moneda }}</dd></div>
+    <div class="libro-fila libro-total"><dt><span aria-hidden="true">=</span> Balance del período</dt><dd>{{ datos.saldo_periodo|moneda }}</dd></div>
+  </dl>
+</section>
+
+<section class="panel tabla-contenedor">
+  <h2>Detalle · {{ datos.tipo_etiqueta }}</h2>
+  {% if datos.tipo == 'categoria' %}
+    {% if datos.resumen_categorias %}
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Categoría</th>
+            <th>Tipo</th>
+            <th class="col-numero">Total</th>
+            <th class="col-numero">Participación</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in datos.resumen_categorias %}
+            <tr>
+              <td>{{ item.categoria }}</td>
+              <td>{{ 'Ingreso' if item.tipo == 'ingreso' else 'Gasto' }}</td>
+              <td class="col-numero">{{ item.total|moneda }}</td>
+              <td class="col-numero">{{ item.porcentaje|porcentaje }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="nota">No hay movimientos en el rango seleccionado.</p>
+    {% endif %}
+  {% else %}
+    {% if datos.movimientos %}
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Tipo</th>
+            <th>Categoría</th>
+            <th>Descripción</th>
+            <th class="col-numero">Valor</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for mov in datos.movimientos %}
+            <tr>
+              <td>{{ mov.fecha|fecha_corta }}</td>
+              <td>{{ 'Ingreso' if mov.tipo == 'ingreso' else 'Gasto' }}</td>
+              <td>{{ mov.categoria }}</td>
+              <td>{{ mov.descripcion or '—' }}</td>
+              <td class="col-numero">{{ mov.valor|moneda }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="nota">No hay movimientos en el rango seleccionado.</p>
+    {% endif %}
+  {% endif %}
+</section>
+
+<section class="panel tabla-contenedor no-imprimir">
+  <h2>Historial de exportaciones</h2>
+  {% if historial %}
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Fecha de generación</th>
+          <th>Tipo</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in historial %}
+          <tr>
+            <td>{{ item.reporte.fecha.strftime('%d/%m/%Y %H:%M') }}</td>
+            <td>{{ item.etiqueta }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="nota">Todavía no has exportado reportes.</p>
+  {% endif %}
+</section>
+{% endblock %}

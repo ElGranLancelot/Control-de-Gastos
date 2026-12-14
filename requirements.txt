@@ -1,0 +1,17 @@
+# --- Núcleo web ---
+Flask>=3.0,<4.0
+Flask-SQLAlchemy>=3.1,<4.0
+Flask-Migrate>=4.0,<5.0
+Flask-Login>=0.6.3,<0.7
+Flask-WTF>=1.2,<2.0
+email-validator>=2.1          # validación de correos en WTForms
+
+# --- Base de datos MySQL ---
+PyMySQL>=1.1,<2.0
+cryptography>=42.0            # requerido por PyMySQL para autenticación de MySQL 8
+
+# --- Configuración ---
+python-dotenv>=1.0,<2.0
+
+# --- Pruebas ---
+pytest>=8.0

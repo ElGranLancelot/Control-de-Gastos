@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "components/campos.html" import campo %}
+
+{% block title %}{{ titulo_pagina }} · Control de Gastos{% endblock %}
+
+{% block content %}
+<div class="contenedor-angosto">
+  <h1>{{ titulo_pagina }}</h1>
+  <p class="subtitulo">
+    {{ "Anota dinero que entra a tu saldo." if tipo == "ingreso" else "Anota un gasto y asígnale una categoría." }}
+  </p>
+
+  <form method="post" class="panel" novalidate>
+    {{ form.hidden_tag() }}
+    {{ campo(form.valor) }}
+    {{ campo(form.fecha) }}
+    {{ campo(form.id_categoria) }}
+    {{ campo(form.descripcion) }}
+    <div class="acciones-formulario">
+      {{ form.submit(class="boton boton-primario") }}
+      <a class="boton boton-secundario" href="{{ url_for('movimientos.index') }}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

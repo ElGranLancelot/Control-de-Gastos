@@ -1,0 +1,22 @@
+{# Fila de un movimiento (ingreso o gasto). Uso: {% from "components/movimiento.html" import fila %} #}
+{% macro fila(m, acciones=False) %}
+<li class="mov">
+  <span class="mov-fecha">{{ m.fecha|fecha_corta }}</span>
+  <span class="mov-info">
+    <span class="mov-desc">{{ m.descripcion or "Sin descripción" }}</span>
+    <span class="mov-cat">{{ m.categoria or "Sin categoría" }}</span>
+  </span>
+  <span class="mov-valor {{ m.tipo }}">
+    <span class="solo-lector">{{ "Ingreso" if m.tipo == "ingreso" else "Gasto" }}: </span>{{ "+" if m.tipo == "ingreso" else "−" }} {{ m.valor|moneda }}
+  </span>
+  {% if acciones %}
+  <span class="mov-acciones">
+    <a href="{{ url_for('movimientos.editar', tipo=m.tipo, id_movimiento=m.id) }}" aria-label="Editar {{ m.tipo }} del {{ m.fecha|fecha_corta }}">Editar</a>
+    <form method="post" action="{{ url_for('movimientos.eliminar', tipo=m.tipo, id_movimiento=m.id) }}" data-confirmar="¿Eliminar este {{ m.tipo }}? No se puede deshacer.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="boton boton-texto boton-peligro" aria-label="Eliminar {{ m.tipo }} del {{ m.fecha|fecha_corta }}">Eliminar</button>
+    </form>
+  </span>
+  {% endif %}
+</li>
+{% endmacro %}

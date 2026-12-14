@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "components/campos.html" import campo %}
+
+{% block title %}Mi perfil · Control de Gastos{% endblock %}
+
+{% block content %}
+<div class="encabezado">
+  <div>
+    <h1>Mi perfil</h1>
+    <p class="subtitulo">Administra tu cuenta, contraseña, preferencias visuales y respaldo de datos.</p>
+  </div>
+  <div class="acciones">
+    <a class="boton boton-secundario" href="{{ url_for('perfil.respaldo') }}">Descargar respaldo (JSON)</a>
+  </div>
+</div>
+
+<div class="panel-grid">
+  <section class="panel">
+    <h2>Datos personales</h2>
+    <p class="nota">Correo registrado: <strong>{{ current_user.correo }}</strong></p>
+    <form method="post" action="{{ url_for('perfil.index') }}" novalidate>
+      {{ perfil_form.hidden_tag() }}
+      {{ campo(perfil_form.nombre, "given-name") }}
+      {{ campo(perfil_form.apellido, "family-name") }}
+      {{ perfil_form.submit(class="boton boton-primario") }}
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Cambiar contraseña</h2>
+    <form method="post" action="{{ url_for('perfil.cambiar_contrasena') }}" novalidate>
+      {{ clave_form.hidden_tag() }}
+      {{ campo(clave_form.contrasena_actual, "current-password") }}
+      {{ campo(clave_form.nueva_contrasena, "new-password", ayuda="Mínimo 8 caracteres, con al menos una letra y un número.") }}
+      {{ campo(clave_form.confirmar_nueva_contrasena, "new-password") }}
+      {{ clave_form.submit(class="boton boton-primario") }}
+    </form>
+  </section>
+</div>
+
+<section class="panel" aria-labelledby="pref-titulo">
+  <h2 id="pref-titulo">Apariencia y lectura</h2>
+  <p class="nota">Las preferencias se guardan automáticamente en este navegador.</p>
+  <div class="preferencias-grid">
+    <div class="preferencia-grupo" role="group" aria-label="Tema visual">
+      <span class="preferencia-etiqueta">Tema:</span>
+      <button type="button" class="boton boton-secundario" data-set-tema="auto" aria-pressed="false">Automático</button>
+      <button type="button" class="boton boton-secundario" data-set-tema="claro" aria-pressed="false">Claro</button>
+      <button type="button" class="boton boton-secundario" data-set-tema="oscuro" aria-pressed="false">Oscuro</button>
+    </div>
+    <div class="preferencia-grupo" role="group" aria-label="Tamaño de texto">
+      <span class="preferencia-etiqueta">Texto:</span>
+      <button type="button" class="boton boton-secundario" data-set-texto="normal" aria-pressed="false">Normal</button>
+      <button type="button" class="boton boton-secundario" data-set-texto="grande" aria-pressed="false">Grande</button>
+      <button type="button" class="boton boton-secundario" data-set-texto="enorme" aria-pressed="false">Muy grande</button>
+    </div>
+  </div>
+</section>
+{% endblock %}

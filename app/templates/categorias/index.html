@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Categorías · Control de Gastos{% endblock %}
+
+{% block content %}
+<div class="encabezado">
+  <div>
+    <h1>Categorías</h1>
+    <p class="subtitulo">Organiza tus ingresos y gastos a tu manera.</p>
+  </div>
+  <div class="acciones">
+    <a class="boton boton-primario" href="{{ url_for('categorias.nueva') }}">+ Nueva categoría</a>
+  </div>
+</div>
+
+{% if categorias %}
+<ul class="lista-cat">
+  {% for item in categorias %}
+  {% set cat = item.categoria %}
+  <li class="cat">
+    <div class="cat-info">
+      <span class="cat-nombre">{{ cat.nombre }}</span>
+      {% if cat.descripcion %}<span class="cat-desc">{{ cat.descripcion }}</span>{% endif %}
+      <span class="cat-uso">
+        <span class="insignia {{ 'insignia-ingreso' if cat.tipo == 'ingreso' else ('insignia-info' if cat.tipo == 'ambos' else 'insignia-gasto') }}">{{ etiquetas_tipo.get(cat.tipo, cat.tipo) }}</span>
+        {{ item.num_gastos }} gasto(s) · {{ item.num_ingresos }} ingreso(s)
+      </span>
+    </div>
+    <div class="mov-acciones">
+      <a href="{{ url_for('categorias.editar', id_categoria=cat.id_categoria) }}" aria-label="Editar la categoría {{ cat.nombre }}">Editar</a>
+      <form method="post" action="{{ url_for('categorias.eliminar', id_categoria=cat.id_categoria) }}" data-confirmar="¿Eliminar la categoría «{{ cat.nombre }}»?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="boton boton-texto boton-peligro" aria-label="Eliminar la categoría {{ cat.nombre }}">Eliminar</button>
+      </form>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="vacio">
+  <p class="vacio-titulo">No tienes categorías.</p>
+  <p>Crea una para poder registrar tus gastos.</p>
+  <a class="boton boton-primario" href="{{ url_for('categorias.nueva') }}">Crear categoría</a>
+</div>
+{% endif %}
+{% endblock %}

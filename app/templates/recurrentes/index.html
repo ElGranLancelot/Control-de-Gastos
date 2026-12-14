@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Movimientos recurrentes · Control de Gastos{% endblock %}
+
+{% block content %}
+<div class="encabezado">
+  <div>
+    <h1>Movimientos recurrentes</h1>
+    <p class="subtitulo">Guarda ingresos o gastos fijos y regístralos con un clic cuando correspondan.</p>
+  </div>
+  <div class="acciones">
+    <a class="boton boton-primario" href="{{ url_for('recurrentes.nuevo') }}">+ Nuevo recurrente</a>
+  </div>
+</div>
+
+{% if recurrentes %}
+  <div class="lista-tarjetas">
+    {% for item in recurrentes %}
+      {% set rec = item.recurrente %}
+      <article class="tarjeta fila-tarjeta">
+        <div class="fila-tarjeta-info">
+          <div class="meta-cabecera">
+            <h2 class="tarjeta-titulo">{{ rec.descripcion }}</h2>
+            <span class="insignia {{ 'insignia-ingreso' if rec.tipo == 'ingreso' else 'insignia-gasto' }}">{{ 'Ingreso' if rec.tipo == 'ingreso' else 'Gasto' }}</span>
+            {% if item.vencido %}<span class="insignia insignia-aviso">Pendiente por registrar</span>{% endif %}
+          </div>
+          <p class="meta-etiquetas">
+            <strong>{{ rec.valor|moneda }}</strong>
+            <span>·</span>
+            <span>{{ item.frecuencia_etiqueta }}</span>
+            <span>·</span>
+            <span>{{ rec.categoria.nombre if rec.categoria else 'Sin categoría' }}</span>
+            <span>·</span>
+            <span>Próxima fecha: {{ rec.proxima_fecha|fecha_corta }}</span>
+          </p>
+        </div>
+        <div class="fila-tarjeta-acciones">
+          <form method="post" action="{{ url_for('recurrentes.aplicar', id_recurrente=rec.id_recurrente) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="boton boton-primario">Registrar ahora</button>
+          </form>
+          <form method="post" action="{{ url_for('recurrentes.eliminar', id_recurrente=rec.id_recurrente) }}" data-confirmar="¿Eliminar la plantilla recurrente «{{ rec.descripcion }}»?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="boton boton-texto boton-peligro">Eliminar</button>
+          </form>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="vacio">
+    <p class="vacio-titulo">Aún no tienes movimientos recurrentes.</p>
+    <p>Crea plantillas para salario, arriendo, servicios o suscripciones.</p>
+    <a class="boton boton-primario" href="{{ url_for('recurrentes.nuevo') }}">Crear mi primer recurrente</a>
+  </div>
+{% endif %}
+{% endblock %}

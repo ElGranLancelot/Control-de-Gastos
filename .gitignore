@@ -1,0 +1,22 @@
+# Secretos y configuración local
+.env
+
+# Entorno virtual de Python
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Editor / sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Flask / bases de datos locales
+instance/
+*.sqlite
+*.db

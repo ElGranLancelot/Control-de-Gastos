@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "components/metas.html" import tarjeta %}
+
+{% block title %}Metas de ahorro · Control de Gastos{% endblock %}
+
+{% block content %}
+<div class="encabezado">
+  <div>
+    <h1>Metas de ahorro</h1>
+    <p class="subtitulo">Lo que quieres lograr y cuánto guardar para llegar.</p>
+  </div>
+  <div class="acciones">
+    <a class="boton boton-primario" href="{{ url_for('metas.nueva') }}">+ Nueva meta</a>
+  </div>
+</div>
+
+<p><button type="button" class="boton boton-secundario" data-activar-avisos hidden>Activar avisos en este navegador</button></p>
+
+{% if metas %}
+  <div class="metas-grid">
+    {% for item in metas %}{{ tarjeta(item, acciones=True) }}{% endfor %}
+  </div>
+{% else %}
+  <div class="vacio">
+    <img src="{{ url_for('static', filename='img/vacio-metas.svg') }}" alt="" width="200" height="150">
+    <p class="vacio-titulo">Aún no tienes metas.</p>
+    <p>Piensa en algo que quieras comprar, como una moto, un celular o un viaje. Dinos cuánto cuesta y cuánto puedes guardar cada semana.</p>
+    <a class="boton boton-primario" href="{{ url_for('metas.nueva') }}">Crear mi primera meta</a>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Control de Gastos{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <script>
+    /* Aplica el tema y el tamaño de letra guardados antes de pintar la página */
+    (function () {
+      try {
+        var t = localStorage.getItem("tema"), s = localStorage.getItem("texto");
+        if (t) document.documentElement.dataset.tema = t;
+        if (s) document.documentElement.dataset.texto = s;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Public+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body data-autenticado="{{ 'si' if current_user.is_authenticated else 'no' }}">
+  {% block body %}
+    {% include "components/navbar.html" %}
+    <main id="contenido" class="contenedor" tabindex="-1">
+      {% include "components/alertas.html" %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="pie">
+      <p>Control de Gastos · Proyecto SENA ADSO · Camilo Garay</p>
+    </footer>
+  {% endblock %}
+  {% block scripts %}{% endblock %}
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</body>
+</html>

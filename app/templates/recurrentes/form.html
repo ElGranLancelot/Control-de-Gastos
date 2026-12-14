@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "components/campos.html" import campo %}
+
+{% block title %}Nuevo movimiento recurrente · Control de Gastos{% endblock %}
+
+{% block content %}
+<div class="contenedor-angosto">
+  <h1>Nuevo movimiento recurrente</h1>
+  <p class="subtitulo">Define una plantilla periódica para no volver a llenar los mismos datos.</p>
+
+  <form method="post" class="panel" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="fila-doble">
+      {{ campo(form.tipo) }}
+      {{ campo(form.frecuencia) }}
+    </div>
+    {{ campo(form.id_categoria) }}
+    <div class="fila-doble">
+      {{ campo(form.valor) }}
+      {{ campo(form.proxima_fecha) }}
+    </div>
+    {{ campo(form.descripcion) }}
+    <div class="acciones-formulario">
+      {{ form.submit(class="boton boton-primario") }}
+      <a class="boton boton-secundario" href="{{ url_for('recurrentes.index') }}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

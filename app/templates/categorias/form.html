@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "components/campos.html" import campo %}
+
+{% block title %}{{ titulo_pagina }} · Control de Gastos{% endblock %}
+
+{% block content %}
+<div class="contenedor-angosto">
+  <h1>{{ titulo_pagina }}</h1>
+  <p class="subtitulo">{{ subtitulo }}</p>
+
+  <form method="post" class="panel" novalidate>
+    {{ form.hidden_tag() }}
+    {{ campo(form.nombre) }}
+    {{ campo(form.tipo) }}
+    {{ campo(form.descripcion) }}
+    <div class="acciones-formulario">
+      {{ form.submit(class="boton boton-primario") }}
+      <a class="boton boton-secundario" href="{{ url_for('categorias.index') }}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+<a class="salto" href="#contenido">Saltar al contenido</a>
+<header class="barra">
+  <div class="barra-interior">
+    <a class="barra-marca" href="{{ url_for('dashboard.index') }}">
+      <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="32" height="32">
+      <span>Control de Gastos</span>
+    </a>
+
+    {% if current_user.is_authenticated %}
+    <nav class="barra-nav" aria-label="Principal">
+      {% set seccion = request.blueprint %}
+      <a href="{{ url_for('dashboard.index') }}"{% if seccion == 'dashboard' %} aria-current="page"{% endif %}>Panel</a>
+      <a href="{{ url_for('movimientos.index') }}"{% if seccion == 'movimientos' %} aria-current="page"{% endif %}>Movimientos</a>
+      <a href="{{ url_for('categorias.index') }}"{% if seccion == 'categorias' %} aria-current="page"{% endif %}>Categorías</a>
+      <a href="{{ url_for('presupuestos.index') }}"{% if seccion == 'presupuestos' %} aria-current="page"{% endif %}>Presupuestos</a>
+      <a href="{{ url_for('recurrentes.index') }}"{% if seccion == 'recurrentes' %} aria-current="page"{% endif %}>Recurrentes</a>
+      <a href="{{ url_for('reportes.index') }}"{% if seccion == 'reportes' %} aria-current="page"{% endif %}>Reportes</a>
+      <a href="{{ url_for('metas.index') }}"{% if seccion == 'metas' %} aria-current="page"{% endif %}>
+        Metas de ahorro
+        {% if metas_atrasadas_count %}
+          <span class="badge-alerta">{{ metas_atrasadas_count }}<span class="solo-lector"> pendiente(s) de guardar</span></span>
+        {% endif %}
+      </a>
+      <a href="{{ url_for('perfil.index') }}"{% if seccion == 'perfil' %} aria-current="page"{% endif %}>Perfil</a>
+    </nav>
+
+    <div class="barra-acciones">
+      {% include "components/accesibilidad.html" %}
+      <span class="barra-nombre">{{ current_user.nombre }}</span>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="boton boton-texto">Cerrar sesión</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</header>

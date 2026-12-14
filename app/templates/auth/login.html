@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "components/campos.html" import campo %}
+
+{% block title %}Iniciar sesión · Control de Gastos{% endblock %}
+
+{% block body %}
+<div class="acceso">
+  {% include "components/panel_marca.html" %}
+
+  <main class="acceso-formulario">
+    <h1>Inicia sesión</h1>
+    <p class="acceso-sub">Entra para ver tu saldo y tus movimientos.</p>
+
+    {% include "components/alertas.html" %}
+
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ campo(form.correo, "email") }}
+      {{ campo(form.contrasena, "current-password") }}
+
+      <label class="casilla">
+        {{ form.recordarme() }}
+        <span>{{ form.recordarme.label.text }}</span>
+      </label>
+
+      {{ form.submit(class="boton boton-primario boton-ancho") }}
+    </form>
+
+    <p class="acceso-pie">¿Aún no tienes cuenta? <a href="{{ url_for('auth.registro') }}">Crea una</a></p>
+  </main>
+</div>
+{% endblock %}

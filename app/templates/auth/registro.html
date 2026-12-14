@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "components/campos.html" import campo %}
+
+{% block title %}Crear cuenta · Control de Gastos{% endblock %}
+
+{% block body %}
+<div class="acceso">
+  {% include "components/panel_marca.html" %}
+
+  <main class="acceso-formulario">
+    <h1>Crea tu cuenta</h1>
+    <p class="acceso-sub">Te toma un minuto. Empiezas con categorías listas para usar.</p>
+
+    {% include "components/alertas.html" %}
+
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="fila-doble">
+        {{ campo(form.nombre, "given-name") }}
+        {{ campo(form.apellido, "family-name") }}
+      </div>
+      {{ campo(form.correo, "email") }}
+      {{ campo(form.contrasena, "new-password", ayuda="Mínimo 8 caracteres, con al menos una letra y un número.") }}
+      {{ campo(form.confirmar_contrasena, "new-password") }}
+
+      {{ form.submit(class="boton boton-primario boton-ancho") }}
+    </form>
+
+    <p class="acceso-pie">¿Ya tienes cuenta? <a href="{{ url_for('auth.login') }}">Inicia sesión</a></p>
+  </main>
+</div>
+{% endblock %}

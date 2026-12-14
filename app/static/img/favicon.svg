@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Control de Gastos">
+  <rect width="64" height="64" rx="15" fill="#12403c"/>
+  <rect x="13" y="38" width="10" height="13" rx="2.5" fill="#8fe0bf" opacity=".55"/>
+  <rect x="27" y="29" width="10" height="22" rx="2.5" fill="#8fe0bf" opacity=".8"/>
+  <rect x="41" y="19" width="10" height="32" rx="2.5" fill="#8fe0bf"/>
+  <circle cx="46" cy="14" r="6.5" fill="#ffd166" stroke="#c98f00" stroke-width="1.5"/>
+  <path d="M43.5 14h5" stroke="#c98f00" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

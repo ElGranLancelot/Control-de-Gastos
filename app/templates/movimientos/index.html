@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% from "components/movimiento.html" import fila %}
+
+{% block title %}Movimientos · Control de Gastos{% endblock %}
+
+{% block content %}
+<div class="encabezado">
+  <div>
+    <h1>Movimientos</h1>
+    <p class="subtitulo">Todo lo que has ganado y gastado.</p>
+  </div>
+  <div class="acciones">
+    <a class="boton boton-primario" href="{{ url_for('movimientos.nuevo', tipo='ingreso') }}">+ Registrar ingreso</a>
+    <a class="boton boton-secundario" href="{{ url_for('movimientos.nuevo', tipo='gasto') }}">− Registrar gasto</a>
+  </div>
+</div>
+
+<form method="get" class="filtros" aria-label="Filtrar movimientos">
+  <div class="filtros-campos">
+    <div class="campo">
+      <label for="filtro-q">Buscar</label>
+      <input id="filtro-q" type="search" name="q" value="{{ filtros.q }}" placeholder="Descripción o categoría...">
+    </div>
+    <div class="campo">
+      <label for="filtro-tipo">Tipo</label>
+      <select id="filtro-tipo" name="tipo">
+        <option value="todos" {% if filtros.tipo == 'todos' %}selected{% endif %}>Todos</option>
+        <option value="ingreso" {% if filtros.tipo == 'ingreso' %}selected{% endif %}>Ingresos</option>
+        <option value="gasto" {% if filtros.tipo == 'gasto' %}selected{% endif %}>Gastos</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="filtro-categoria">Categoría</label>
+      <select id="filtro-categoria" name="categoria">
+        <option value="">Todas</option>
+        {% for cat in categorias %}
+          <option value="{{ cat.id_categoria }}" {% if filtros.categoria == cat.id_categoria %}selected{% endif %}>{{ cat.nombre }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="campo">
+      <label for="filtro-desde">Desde</label>
+      <input id="filtro-desde" type="date" name="desde" value="{{ filtros.desde }}">
+    </div>
+    <div class="campo">
+      <label for="filtro-hasta">Hasta</label>
+      <input id="filtro-hasta" type="date" name="hasta" value="{{ filtros.hasta }}">
+    </div>
+  </div>
+  <div class="acciones" style="margin-top: .75rem;">
+    <button type="submit" class="boton boton-primario">Filtrar</button>
+    {% if hay_filtros %}<a class="boton boton-secundario" href="{{ url_for('movimientos.index') }}">Quitar filtros</a>{% endif %}
+  </div>
+  <div class="atajos-fecha" aria-label="Atajos de fecha">
+    <span class="texto-suave">Rango rápido:</span>
+    {% for atajo in atajos_fecha %}
+      <a
+        class="atajo-enlace{% if filtros.desde == atajo.desde and filtros.hasta == atajo.hasta %} atajo-activo{% endif %}"
+        href="{{ url_for('movimientos.index', tipo=filtros.tipo, categoria=filtros.categoria, q=filtros.q, desde=atajo.desde, hasta=atajo.hasta) }}"
+      >{{ atajo.etiqueta }}</a>
+    {% endfor %}
+  </div>
+</form>
+
+<section class="libro libro-compacto" aria-label="Totales de los movimientos mostrados">
+  <dl>
+    <div class="libro-fila"><dt>Ingresos</dt><dd class="ingreso">{{ total_ingresos_filtrado|moneda }}</dd></div>
+    <div class="libro-fila"><dt><span aria-hidden="true">−</span> Gastos</dt><dd class="gasto">{{ total_gastos_filtrado|moneda }}</dd></div>
+    <div class="libro-fila libro-total"><dt><span aria-hidden="true">=</span> Balance</dt><dd>{{ (total_ingresos_filtrado - total_gastos_filtrado)|moneda }}</dd></div>
+  </dl>
+</section>
+
+{% if movimientos %}
+  <p class="nota" aria-live="polite">{{ total_movimientos }} movimiento(s){% if hay_filtros %} con estos filtros{% endif %}.</p>
+  <ul class="lista-mov">
+    {% for m in movimientos %}{{ fila(m, acciones=True) }}{% endfor %}
+  </ul>
+
+  {% if total_paginas > 1 %}
+    <nav class="paginacion" aria-label="Páginas de movimientos">
+      {% if pagina > 1 %}
+        <a class="boton boton-secundario" href="{{ url_for('movimientos.index', tipo=filtros.tipo, categoria=filtros.categoria, desde=filtros.desde, hasta=filtros.hasta, q=filtros.q, pagina=pagina - 1) }}">← Anterior</a>
+      {% else %}
+        <span class="boton boton-secundario boton-deshabilitado" aria-disabled="true">← Anterior</span>
+      {% endif %}
+      <span class="nota">Página {{ pagina }} de {{ total_paginas }}</span>
+      {% if pagina < total_paginas %}
+        <a class="boton boton-secundario" href="{{ url_for('movimientos.index', tipo=filtros.tipo, categoria=filtros.categoria, desde=filtros.desde, hasta=filtros.hasta, q=filtros.q, pagina=pagina + 1) }}">Siguiente →</a>
+      {% else %}
+        <span class="boton boton-secundario boton-deshabilitado" aria-disabled="true">Siguiente →</span>
+      {% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  <div class="vacio">
+    <img src="{{ url_for('static', filename='img/vacio-movimientos.svg') }}" alt="" width="180" height="135">
+    {% if hay_filtros %}
+      <p class="vacio-titulo">No hay movimientos con estos filtros.</p>
+      <a class="boton boton-secundario" href="{{ url_for('movimientos.index') }}">Quitar filtros</a>
+    {% else %}
+      <p class="vacio-titulo">Todavía no has registrado nada.</p>
+      <p>Empieza anotando un ingreso o un gasto.</p>
+      <a class="boton boton-primario" href="{{ url_for('movimientos.nuevo', tipo='gasto') }}">Registrar mi primer gasto</a>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}
